@@ -39,6 +39,21 @@
 这两部分总计约 15 GB，来自 Apple 的 iPhone10,3 16.5 (20F66) IPSW，可用仓库里的
 `sysimage/unpack.sh` 自行解包重建（需要自备该 IPSW）。
 
+## 根卷位置：日志分区（ramdump）
+
+**根卷（root volume）放在「日志分区」里运行**：ramdump 分区（`/dev/block/sda30`，17.0 GB）。
+该分区偏移 `0x100000` 处有一个完好的 APFS 容器（NXSB @ +0x20）：block_size 4096、
+block_count 604,668，容器约 2.31 GiB（≈ `0x93A00000` 范围）。
+
+- 内核 cmdline 用 `ufsroot=ramdump:0x100000:0x93a00000` 从 ramdump 分区读根卷
+- **不写 boot / userdata 分区**，Android 的 userdata 未动过；唯一写入的分区是 ramdump
+
+## 证据截图
+
+- `docs/screenshots/01-boot-console.jpg` — UEFI/payload 日志：HAKIOS banner、arm64 payload、`mount ramfs /private/var -> ok`、`execve /sbin/launchd.ios`
+- `docs/screenshots/02-apple-logo.jpg` — 内核接手后的 Apple 启动画面
+- `docs/screenshots/03-springboard.jpg` — iOS 16.5 主屏（SpringBoard 已起来）
+
 ## 快速启动（手机在 Android）
 
 ```
